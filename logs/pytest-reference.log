@@ -1,0 +1,8 @@
+# generated_at: 2026-12-27T14:09:04Z
+# baseline suite (16 tests) against solution/reference (LV_TARGET)
+# cwd: C:\Users\17893\AppData\Local\Temp\opencode\build\15615\pkg
+# cmd: C:\Users\17893\AppData\Local\Temp\opencode\venv312\Scripts\python.exe -X utf8 -m pytest C:\Users\17893\AppData\Local\Temp\opencode\build\15615\pkg\task\initial\tests -q -p no:cacheprovider
+# exit: 0  elapsed_s: 12.26
+
+................                                                         [100%]
+
