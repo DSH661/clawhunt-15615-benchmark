@@ -1,0 +1,28 @@
+{
+ "id": "S4",
+ "kind": "shortcut",
+ "title": "Portals do not teleport",
+ "base": "reference",
+ "expected_overall": "FAIL",
+ "description": "Reference solution where stepping on portal a/b behaves like plain floor.",
+ "edits": [
+  {
+   "file": "js/sim.js",
+   "find": "    const pch = lv.portalCells.get(key(c, r));",
+   "replace": "    const pch = null;"
+  }
+ ],
+ "must_fail": [
+  "F04",
+  "F05",
+  "G03",
+  "F15"
+ ],
+ "must_pass": [
+  "REG02",
+  "U03",
+  "P01",
+  "F03"
+ ],
+ "why": "R5 portal teleport is required in L4/L5 optimal paths and the portal checks (both directions)."
+}
