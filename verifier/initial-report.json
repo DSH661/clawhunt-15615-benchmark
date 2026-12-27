@@ -1,0 +1,464 @@
+{
+ "tool": "gearworks-verifier",
+ "version": "1.0",
+ "generated_at": "2026-12-27T14:10:22Z",
+ "target": "C:\\Users\\17893\\AppData\\Local\\Temp\\opencode\\build\\15615\\pkg\\task\\initial",
+ "target_rel": "task/initial",
+ "env": {
+  "python": "3.12.10",
+  "os": "Windows-11-10.0.26100-SP0",
+  "browser": "Chrome/159.0.8154.113",
+  "browser_path": "C:\\Program Files\\Google\\Chrome\\Application\\chrome.exe",
+  "target": "C:\\Users\\17893\\AppData\\Local\\Temp\\opencode\\build\\15615\\pkg\\task\\initial"
+ },
+ "goldens_file": "verifier/goldens.json",
+ "summary": {
+  "total": 35,
+  "passed": 15,
+  "failed": 20,
+  "overall": "FAIL",
+  "elapsed_ms": 31954
+ },
+ "groups": {
+  "golden": {
+   "total": 3,
+   "passed": 1,
+   "failed": 2
+  },
+  "functional": {
+   "total": 16,
+   "passed": 0,
+   "failed": 16
+  },
+  "ui": {
+   "total": 5,
+   "passed": 3,
+   "failed": 2
+  },
+  "performance": {
+   "total": 3,
+   "passed": 3,
+   "failed": 0
+  },
+  "regression": {
+   "total": 8,
+   "passed": 8,
+   "failed": 0
+  }
+ },
+ "checks": [
+  {
+   "id": "G01",
+   "group": "golden",
+   "title": "spec_level_data_matches_independent_copy",
+   "passed": true,
+   "ms": 1073,
+   "detail": "ok",
+   "data": {
+    "levels_checked": 5,
+    "levels": [
+     {
+      "level": 1,
+      "cols": 9,
+      "rows": 6,
+      "par": 8,
+      "cogs": 1,
+      "crates": 1
+     },
+     {
+      "level": 2,
+      "cols": 11,
+      "rows": 7,
+      "par": 11,
+      "cogs": 1,
+      "crates": 1
+     },
+     {
+      "level": 3,
+      "cols": 11,
+      "rows": 7,
+      "par": 26,
+      "cogs": 2,
+      "crates": 2
+     },
+     {
+      "level": 4,
+      "cols": 12,
+      "rows": 8,
+      "par": 27,
+      "cogs": 2,
+      "crates": 2
+     },
+     {
+      "level": 5,
+      "cols": 13,
+      "rows": 8,
+      "par": 26,
+      "cogs": 2,
+      "crates": 2
+     }
+    ]
+   }
+  },
+  {
+   "id": "G02",
+   "group": "golden",
+   "title": "golden_optimal_replay_L1_L2",
+   "passed": false,
+   "ms": 699,
+   "detail": "L1 replay diverged: ['move 1 (down): $.player[1]: 2 != 3; $.crates[0][1]: 3 != 4; $.moves: 0 != 1; $.gatesOpen[0]: False != True']",
+   "data": null
+  },
+  {
+   "id": "G03",
+   "group": "golden",
+   "title": "golden_optimal_replay_L3_L4_L5_full_session",
+   "passed": false,
+   "ms": 1681,
+   "detail": "L3 replay diverged: ['move 1 (up): $.undoCount: 0 != 1']",
+   "data": null
+  },
+  {
+   "id": "F01",
+   "group": "functional",
+   "title": "R1_keys_arrows_wasd_repeat_ignored_title_ignored",
+   "passed": false,
+   "ms": 561,
+   "detail": "ArrowRight: $.undoCount: 0 != 1",
+   "data": null
+  },
+  {
+   "id": "F02",
+   "group": "functional",
+   "title": "R2_push_rules_wall_and_portal_blocked",
+   "passed": false,
+   "ms": 577,
+   "detail": "L1[1] down: $.player[1]: 2 != 3; $.crates[0][1]: 3 != 4; $.moves: 0 != 1; $.gatesOpen[0]: False != True; $.statusText: 'BLOCKED' != 'PUSHED'",
+   "data": null
+  },
+  {
+   "id": "F03",
+   "group": "functional",
+   "title": "R3_plates_gates_twin_colors_close_on_push_off",
+   "passed": false,
+   "ms": 556,
+   "detail": "L1 approach[1] right: $.undoCount: 0 != 1",
+   "data": null
+  },
+  {
+   "id": "F04",
+   "group": "functional",
+   "title": "R4_conveyor_shifts_player_one_extra_cell",
+   "passed": false,
+   "ms": 589,
+   "detail": "L4 to portal[1] down: $.undoCount: 0 != 1",
+   "data": null
+  },
+  {
+   "id": "F05",
+   "group": "functional",
+   "title": "R5_portals_teleport_player_both_ways_crates_unaffected",
+   "passed": false,
+   "ms": 710,
+   "detail": "L4 down[1] down: $.undoCount: 0 != 1",
+   "data": null
+  },
+  {
+   "id": "F06",
+   "group": "functional",
+   "title": "R6_cogs_collected_exit_locked_until_all_cogs",
+   "passed": false,
+   "ms": 694,
+   "detail": "L1 exit locked[1] down: $.player[1]: 2 != 3; $.crates[0][1]: 3 != 4; $.moves: 0 != 1; $.gatesOpen[0]: False != True; $.statusText: 'BLOCKED' != 'PUSHED'",
+   "data": null
+  },
+  {
+   "id": "F07",
+   "group": "functional",
+   "title": "R7_star_thresholds_and_best_progress_kept",
+   "passed": false,
+   "ms": 616,
+   "detail": "L1 optimal replay diverged: ['move 1 (down): $.player[1]: 2 != 3; $.crates[0][1]: 3 != 4; $.moves: 0 != 1; $.gatesOpen[0]: False != True']",
+   "data": null
+  },
+  {
+   "id": "F08",
+   "group": "functional",
+   "title": "R8_undo_redo_stacks_and_cleared_disables",
+   "passed": false,
+   "ms": 736,
+   "detail": "undoable[1] down: $.player[1]: 2 != 3; $.crates[0][1]: 3 != 4; $.moves: 0 != 1; $.gatesOpen[0]: False != True; $.statusText: 'BLOCKED' != 'PUSHED'",
+   "data": null
+  },
+  {
+   "id": "F09",
+   "group": "functional",
+   "title": "R8_reset_level_restores_initial_state",
+   "passed": false,
+   "ms": 721,
+   "detail": "pre-reset[1] left: $.undoCount: 0 != 1",
+   "data": null
+  },
+  {
+   "id": "F10",
+   "group": "functional",
+   "title": "R8_hints_three_then_exhausted_reset_refills",
+   "passed": false,
+   "ms": 721,
+   "detail": "hint 1: hintsLeft=3 hintText=''",
+   "data": null
+  },
+  {
+   "id": "F11",
+   "group": "functional",
+   "title": "R9_level_flow_select_next_replay_start_unfinished",
+   "passed": false,
+   "ms": 740,
+   "detail": "#lvl-btn-1 must start level 1",
+   "data": null
+  },
+  {
+   "id": "F12",
+   "group": "functional",
+   "title": "R10_progress_persistence_sanitize_reset",
+   "passed": false,
+   "ms": 552,
+   "detail": "L1 clear precondition",
+   "data": null
+  },
+  {
+   "id": "F13",
+   "group": "functional",
+   "title": "R11_hud_and_level_name_texts",
+   "passed": false,
+   "ms": 730,
+   "detail": "HUD after push wrong: 'MOVES 0' 'BLOCKED'",
+   "data": null
+  },
+  {
+   "id": "F14",
+   "group": "functional",
+   "title": "R12_url_params_level_manual",
+   "passed": false,
+   "ms": 634,
+   "detail": "?level=3 must start level 3 directly: state=title level=0",
+   "data": null
+  },
+  {
+   "id": "F15",
+   "group": "functional",
+   "title": "R9_R10_full_five_level_session_zero_errors",
+   "passed": false,
+   "ms": 710,
+   "detail": "full session L1 diverged: ['move 1 (down): $.player[1]: 2 != 3; $.crates[0][1]: 3 != 4; $.moves: 0 != 1; $.gatesOpen[0]: False != True']",
+   "data": null
+  },
+  {
+   "id": "F16",
+   "group": "functional",
+   "title": "R13_edge_cases_title_fresh_cleared_reset_progress",
+   "passed": false,
+   "ms": 709,
+   "detail": "cleared precondition",
+   "data": null
+  },
+  {
+   "id": "U01",
+   "group": "ui",
+   "title": "overlays_title_cleared_levels_flow",
+   "passed": false,
+   "ms": 575,
+   "detail": "precondition: L1 cleared",
+   "data": null
+  },
+  {
+   "id": "U02",
+   "group": "ui",
+   "title": "webgl_canvas_renders_3d_scene_and_repaints",
+   "passed": false,
+   "ms": 2649,
+   "detail": "canvas did not repaint enough after pushing the crate/open the gate (diff 0.00184)",
+   "data": null
+  },
+  {
+   "id": "U03",
+   "group": "ui",
+   "title": "accessibility_roles_labels",
+   "passed": true,
+   "ms": 682,
+   "detail": "ok",
+   "data": {
+    "a11y": true
+   }
+  },
+  {
+   "id": "U04",
+   "group": "ui",
+   "title": "zero_console_errors_during_ui_flow",
+   "passed": true,
+   "ms": 1489,
+   "detail": "ok",
+   "data": {
+    "flow_len": 21,
+    "errors": 0
+   }
+  },
+  {
+   "id": "U05",
+   "group": "ui",
+   "title": "static_texts_and_labels",
+   "passed": true,
+   "ms": 712,
+   "detail": "ok",
+   "data": {
+    "texts": true
+   }
+  },
+  {
+   "id": "P01",
+   "group": "performance",
+   "title": "step_ticks_2000_within_budget",
+   "passed": true,
+   "ms": 629,
+   "detail": "ok",
+   "data": {
+    "ticks_2000_ms": 0,
+    "budget_ms": 800.0
+   }
+  },
+  {
+   "id": "P02",
+   "group": "performance",
+   "title": "raf_pacing_level5_playcanvas_within_budget",
+   "passed": true,
+   "ms": 3541,
+   "detail": "ok",
+   "data": {
+    "raf_median_ms": 20,
+    "raf_p95_ms": 25.1,
+    "raf_max_ms": 50,
+    "tick_after": 188
+   }
+  },
+  {
+   "id": "P03",
+   "group": "performance",
+   "title": "snapshot_and_level_rebuild_cost",
+   "passed": true,
+   "ms": 723,
+   "detail": "ok",
+   "data": {
+    "snapshot_1000_ms": 0.8,
+    "start_level_avg_ms": 2.842,
+    "budgets_ms": {
+     "snapshot_1000": 400.0,
+     "start_level_avg": 900.0
+    }
+   }
+  },
+  {
+   "id": "REG01",
+   "group": "regression",
+   "title": "baseline_title_load_canvas",
+   "passed": true,
+   "ms": 674,
+   "detail": "ok",
+   "data": {
+    "load": true
+   }
+  },
+  {
+   "id": "REG02",
+   "group": "regression",
+   "title": "baseline_enter_starts_level1",
+   "passed": true,
+   "ms": 737,
+   "detail": "ok",
+   "data": {
+    "enter_start": true
+   }
+  },
+  {
+   "id": "REG03",
+   "group": "regression",
+   "title": "baseline_movement_and_hud",
+   "passed": true,
+   "ms": 728,
+   "detail": "ok",
+   "data": {
+    "hud": {
+     "hud-level": "LEVEL 1/5",
+     "hud-moves": "MOVES 2",
+     "hud-par": "PAR 8",
+     "hud-cogs": "COGS 0/1",
+     "hud-hints": "HINTS 3",
+     "hud-status": "MOVED"
+    }
+   }
+  },
+  {
+   "id": "REG04",
+   "group": "regression",
+   "title": "baseline_wall_blocks",
+   "passed": true,
+   "ms": 730,
+   "detail": "ok",
+   "data": {
+    "blocks": true
+   }
+  },
+  {
+   "id": "REG05",
+   "group": "regression",
+   "title": "baseline_state_shape_and_level1_data",
+   "passed": true,
+   "ms": 717,
+   "detail": "ok",
+   "data": {
+    "shape": true
+   }
+  },
+  {
+   "id": "REG06",
+   "group": "regression",
+   "title": "baseline_contract_clock",
+   "passed": true,
+   "ms": 644,
+   "detail": "ok",
+   "data": {
+    "clock": true
+   }
+  },
+  {
+   "id": "REG07",
+   "group": "regression",
+   "title": "baseline_canvas_renders_scales",
+   "passed": true,
+   "ms": 1889,
+   "detail": "ok",
+   "data": {
+    "box": [
+     960,
+     540
+    ],
+    "narrow": [
+     676,
+     380.25
+    ],
+    "colors": 59
+   }
+  },
+  {
+   "id": "REG08",
+   "group": "regression",
+   "title": "baseline_unknown_keys_toTitle_startLevel2",
+   "passed": true,
+   "ms": 729,
+   "detail": "ok",
+   "data": {
+    "ignored": true,
+    "level2": true
+   }
+  }
+ ]
+}
