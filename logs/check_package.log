@@ -1,0 +1,11 @@
+# generated_at: 2026-12-27T14:14:17Z
+# cmd: python tools/check_package.py --no-write (from pkg root)
+
+part task: ok (28/28 checks)
+part solution: ok (26/26 checks)
+part verifier: ok (22/22 checks)
+part provenance: ok (18/18 checks)
+4/4 parts present
+manifest: ok (files=103, missing=0, extra=0, mismatched=0)
+package-report.json: no-write mode (left untouched)
+package check: OK
