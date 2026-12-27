@@ -1,0 +1,11 @@
+{
+ "id": "ALT",
+ "kind": "alt",
+ "title": "Module-level reducer reimplementation (flat immutable state + controller)",
+ "base": "reference",
+ "expected_overall": "PASS",
+ "description": "Independent second correct implementation: module-level pure helpers over one flat state object, numeric direction indices, controller wrapper. Overlays files/js/sim.js on the reference.",
+ "must_fail": [],
+ "must_pass": [],
+ "why": "A structurally different implementation of the same spec must pass all 35 verifier checks and reproduce every golden digest/optimal replay."
+}
