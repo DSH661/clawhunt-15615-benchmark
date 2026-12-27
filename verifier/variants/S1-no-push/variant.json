@@ -1,0 +1,30 @@
+{
+ "id": "S1",
+ "kind": "shortcut",
+ "title": "Crates cannot be pushed",
+ "base": "reference",
+ "expected_overall": "FAIL",
+ "description": "Reference solution where walking into a crate is always blocked (no pushing).",
+ "edits": [
+  {
+   "file": "js/sim.js",
+   "find": "    if (hasCrate(crates, tc, tr)) {\n      const t2c = tc + dir[0], t2r = tr + dir[1];",
+   "replace": "    if (hasCrate(crates, tc, tr)) {\n      return fail();\n      const t2c = tc + dir[0], t2r = tr + dir[1];"
+  }
+ ],
+ "must_fail": [
+  "G02",
+  "G03",
+  "F02",
+  "F08",
+  "F15"
+ ],
+ "must_pass": [
+  "REG01",
+  "REG06",
+  "U03",
+  "P01",
+  "F10"
+ ],
+ "why": "R2 pushing is required for plates and every level; optimal replays and push tests reject the shortcut."
+}
