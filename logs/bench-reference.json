@@ -1,0 +1,28 @@
+{
+  "generated_at": "2026-12-27T13:50:05Z",
+  "root": "C:\\Users\\17893\\AppData\\Local\\Temp\\opencode\\build\\15615\\pkg\\solution\\reference",
+  "env": {
+    "python": "3.12.10",
+    "os": "Windows-11-10.0.26100-SP0",
+    "browser": "Chrome/159.0.8154.113",
+    "browser_path": "C:\\Program Files\\Google\\Chrome\\Application\\chrome.exe"
+  },
+  "metrics": {
+    "start_level_ms": 2.783,
+    "ticks_2000_ms": 0,
+    "snapshot_1000_ms": 0.8,
+    "raf": {
+      "median_ms": 24.9,
+      "p95_ms": 25.1,
+      "max_ms": 75.6
+    },
+    "state_summary": {
+      "state": "playing",
+      "level": 5,
+      "cols": 13,
+      "rows": 8,
+      "moves": 0
+    }
+  },
+  "console_errors": []
+}
