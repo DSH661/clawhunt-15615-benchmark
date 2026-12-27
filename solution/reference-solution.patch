@@ -1,0 +1,558 @@
+diff --git a/README.md b/README.md
+index f9aa8b2..471f3c5 100644
+--- a/README.md
++++ b/README.md
+@@ -1,21 +1,18 @@
+-# Gearworks — initial workspace (task/initial)
++# Gearworks — reference solution (solution/reference)
+ 
+-A runnable PlayCanvas 3D grid-puzzle skeleton: title screen, level loading (5 level maps in
+-`js/levels.js`), arrow/WASD walking with wall/crate blocking, move counter, HUD text sync, the
+-`window.Gearworks` deterministic test contract and the PlayCanvas renderer
+-(`vendor/playcanvas.min.js`, MIT, 2.25.0). Target mechanics are NOT implemented yet — see
+-`../TASK.md` and `../docs/`.
++The complete playable implementation of the task in `../../task/TASK.md`:
++5 handcrafted 3D grid-puzzle levels (PlayCanvas 2.25.0 renderer, vendored MIT) with crate
++pushing, colored pressure plates and gates, conveyor tiles, paired portals, collectible cogs,
++a locked exit, undo/redo, level reset, three hints per level, 1-3 star scoring by par,
++progress persistence (`localStorage gw.progress.v1`), level select, title/cleared overlays,
++URL parameters and the `window.Gearworks` test contract.
+ 
+-Run (native, no build step, no network):
++Run (native, no build step):
+     python scripts/serve.py --port 15615
+-    # open http://127.0.0.1:15615/
++    # open http://127.0.0.1:15615/   (Enter start · arrows/WASD move · Z undo · Y redo · R reset · H hint · L levels)
+ 
+-Baseline tests (16, must stay green):
+-    python -m pytest tests -q
++Baseline tests against this reference:
++    LV_TARGET=<abs path to this dir> python -m pytest <abs path to task/initial/tests> -q
+ 
+ Benchmark:
+-    python scripts/bench.py --out bench.json
+-
+-Dependencies for tests only: Python 3.12, pytest, Playwright, a local Chrome/Edge/Chromium
+-(set LV_BROWSER to override). The game itself runs in any WebGL-capable browser (PlayCanvas
+-2.25.0 is vendored in `vendor/`). Optional container path: Dockerfile / docker-compose.yml.
++    python scripts/bench.py --root . --out bench-reference.json
+diff --git a/js/main.js b/js/main.js
+index 9e56dad..8418974 100644
+--- a/js/main.js
++++ b/js/main.js
+@@ -1,18 +1,51 @@
+-// main.js — Gearworks bootstrap (INITIAL workspace: baseline shell only).
+-// Baseline: title screen, Enter starts level 1, arrow/WASD movement, HUD sync, stepTicks contract,
+-// PlayCanvas rendering. Settings/undo/redo/hints/progress persistence/level select/cleared flow are
+-// target features (see TASK.md R6-R10).
+-import { createSim, parseLevels, VERSION } from './sim.js';
++// main.js — Gearworks bootstrap: DOM sync, keyboard input, progress persistence, rAF loop, test contract.
++import { createSim, parseLevels, VERSION, PROGRESS_KEY, defaultProgress } from './sim.js';
+ import { LEVELS } from './levels.js';
+ import { createRenderer } from './render.js';
++import { createAudio } from './audio.js';
+ 
+ const params = new URLSearchParams(location.search);
+ const $ = (id) => document.getElementById(id);
+ const canvas = $('game');
+ 
++function safeLoad(key) {
++  try {
++    const raw = localStorage.getItem(key);
++    if (!raw) return null;
++    return JSON.parse(raw);
++  } catch (e) { return null; }
++}
++function safeSave(key, obj) {
++  try { localStorage.setItem(key, JSON.stringify(obj)); return true; } catch (e) { return false; }
++}
++function sanitizeProgress(raw) {
++  const out = defaultProgress(LEVELS.length);
++  const src = raw && typeof raw === 'object' && Array.isArray(raw.levels) ? raw.levels : (Array.isArray(raw) ? raw : []);
++  for (let i = 0; i < LEVELS.length; i++) {
++    const s = src[i];
++    if (!s || typeof s !== 'object') continue;
++    const cleared = !!s.cleared;
++    const stars = Math.max(0, Math.min(3, Math.floor(Number(s.stars) || 0)));
++    const bm = Math.max(0, Math.floor(Number(s.bestMoves) || 0));
++    out[i] = cleared ? { cleared: true, bestMoves: bm, stars } : { cleared: false, bestMoves: 0, stars: 0 };
++  }
++  return out;
++}
++
++let progress = sanitizeProgress(safeLoad(PROGRESS_KEY));
+ const levels = parseLevels(LEVELS);
+-const sim = createSim({ levels });
++const sim = createSim({
++  levels,
++  progress,
++  hooks: {
++    onProgress(p) {
++      progress = p;
++      safeSave(PROGRESS_KEY, { version: 1, levels: p, updatedAt: new Date().toISOString() });
++    },
++  },
++});
+ const renderer = createRenderer(canvas);
++const audio = createAudio({ muted: params.get('mute') === '1' });
+ 
+ const MOVE = {
+   ArrowUp: 'up', KeyW: 'up', ArrowDown: 'down', KeyS: 'down',
+@@ -21,30 +54,68 @@
+ let manualClock = params.get('manual') === '1';
+ let tickAcc = 0;
+ 
++// URL ?level=N starts directly in that level
++const lvlParam = params.get('level');
++if (lvlParam !== null && /^[1-9]$/.test(lvlParam)) {
++  const n = parseInt(lvlParam, 10);
++  if (n >= 1 && n <= levels.length) sim.startLevel(n);
++}
++
++function soundFor(ev) {
++  if (ev === 'push' || ev === 'move') audio.play('step');
++  else if (ev === 'blocked') audio.play('bump');
++  else if (ev === 'cleared') audio.play('win');
++  else if (ev === 'undo' || ev === 'redo' || ev === 'reset') audio.play('tick');
++  else if (ev === 'hint' || ev === 'hint_empty') audio.play('hint');
++}
++
++function startNextUnfinished() {
++  let idx = 0;
++  for (let i = 0; i < levels.length; i++) { if (!sim.progress[i].cleared) { idx = i; break; } if (i === levels.length - 1) idx = 0; }
++  sim.startLevel(idx + 1);
++}
++
+ function act(ev) {
++  if (ev) soundFor(ev);
+   paintNow();
+ }
+ 
+ window.addEventListener('keydown', (e) => {
+   const code = e.code;
++  if (code === 'KeyM') { if (!e.repeat) audio.toggle(); return; }
+   const dir = MOVE[code];
+-  if (sim.state === 'playing' && dir) {
+-    e.preventDefault();
+-    if (!e.repeat) { sim.move(dir); paintNow(); }
+-    return;
+-  }
+-  if (e.repeat) return;
+-  if (sim.state === 'title') {
+-    if (code === 'Enter') { e.preventDefault(); sim.startLevel(1); paintNow(); return; }
++  const st = sim.state;
++  if (st === 'playing') {
++    if (dir) { e.preventDefault(); if (!e.repeat) act(sim.move(dir)); return; }
++    if (e.repeat) return;
++    if (code === 'KeyZ') { e.preventDefault(); act(sim.undo()); return; }
++    if (code === 'KeyY') { e.preventDefault(); act(sim.redo()); return; }
++    if (code === 'KeyR') { e.preventDefault(); act(sim.resetLevel()); return; }
++    if (code === 'KeyH') { e.preventDefault(); act(sim.hint()); return; }
++  } else if (st === 'title') {
++    if (e.repeat) return;
++    if (code === 'Enter') { e.preventDefault(); startNextUnfinished(); paintNow(); return; }
+     if (code === 'KeyL') { e.preventDefault(); sim.openLevels(); paintNow(); return; }
+-  } else if (sim.state === 'levels') {
+-    if (code === 'Escape' || code === 'KeyL') { e.preventDefault(); sim.toTitle(); paintNow(); return; }
++  } else if (st === 'cleared') {
++    if (e.repeat) return;
++    if (code === 'Enter') { e.preventDefault(); act(sim.nextAfterClear()); return; }
++    if (code === 'KeyR') { e.preventDefault(); act(sim.resetLevel()); return; }
++    if (code === 'KeyL') { e.preventDefault(); act(sim.openLevels()); return; }
++  } else if (st === 'levels') {
++    if (e.repeat) return;
++    if (code === 'Escape' || code === 'KeyL') { e.preventDefault(); act(sim.toTitle()); return; }
+   }
+ });
+ 
+-$('btn-start').addEventListener('click', () => { sim.startLevel(1); paintNow(); });
+-$('btn-levels').addEventListener('click', () => { sim.openLevels(); paintNow(); });
+-$('btn-close-levels').addEventListener('click', () => { sim.toTitle(); paintNow(); });
++function on(id, ev, fn) { const el = $(id); if (el) el.addEventListener(ev, fn); }
++on('btn-start', 'click', () => { startNextUnfinished(); paintNow(); });
++on('btn-levels', 'click', () => { sim.openLevels(); paintNow(); });
++on('btn-next', 'click', () => { act(sim.nextAfterClear()); });
++on('btn-replay', 'click', () => { act(sim.resetLevel()); });
++on('btn-close-levels', 'click', () => { act(sim.toTitle()); });
++for (let i = 1; i <= levels.length; i++) {
++  on('lvl-btn-' + i, 'click', () => { act(sim.startLevel(i)); });
++}
+ 
+ function setText(id, text) { const el = $(id); if (el && el.textContent !== text) el.textContent = text; }
+ function toggle(id, show) { const el = $(id); if (el) el.classList.toggle('hidden', !show); }
+@@ -61,6 +132,11 @@
+   toggle('screen-title', s.state === 'title');
+   toggle('screen-cleared', s.state === 'cleared');
+   toggle('screen-levels', s.state === 'levels');
++  if (s.state === 'cleared') {
++    setText('cleared-title', `LEVEL ${s.level} CLEARED`);
++    setText('cleared-stats', `MOVES ${s.moves} · PAR ${s.par} · STARS ${s.stars}/3`);
++    setText('btn-next', s.level < levels.length ? '下一关 (Enter)' : '完成 (Enter)');
++  }
+   for (let i = 1; i <= levels.length; i++) {
+     setText('lvl-btn-' + i, `LEVEL ${i} · ${s.progress[i - 1].stars}/3`);
+   }
+@@ -80,7 +156,14 @@
+   toTitle: () => { sim.toTitle(); paintNow(); return sim.state; },
+   openLevels: () => { sim.openLevels(); paintNow(); return sim.state; },
+   closeLevels: () => { sim.toTitle(); paintNow(); return sim.state; },
+-  resetProgress: () => { sim.toTitle(); paintNow(); return sim.state; },
++  resetProgress: () => {
++    progress = defaultProgress(levels.length);
++    sim.setProgress(progress);
++    try { localStorage.removeItem(PROGRESS_KEY); } catch (e) { /* ignore */ }
++    sim.toTitle();
++    paintNow();
++    return sim.state;
++  },
+   stepTicks: (n = 1) => { manualClock = true; const t = sim.addTicks(n); return t; },
+   resumeClock: () => { manualClock = false; tickAcc = 0; last = performance.now(); return true; },
+   isManualClock: () => manualClock,
+diff --git a/js/sim.js b/js/sim.js
+index 9fa203e..3ab19f7 100644
+--- a/js/sim.js
++++ b/js/sim.js
+@@ -1,8 +1,5 @@
+-// sim.js — Gearworks: pure deterministic grid-puzzle simulation (INITIAL workspace, baseline shell only).
+-// Implemented here: level loading, bounds/wall blocking, movement + move counter, state machine
+-// (title / playing / levels), snapshot shape. Target mechanics are NOT implemented — see TASK.md:
+-// crate pushing (R2), plates & gates (R3), conveyor (R4), portals (R5), cogs & exit (R6),
+-// stars & progress persistence (R7), undo/redo/reset/hints (R8), level flow & overlays (R9).
++// sim.js — Gearworks: pure deterministic grid-puzzle simulation (no DOM, no timers, no randomness).
++// Reference implementation. Rules are documented in task/TASK.md + task/docs/rules.md.
+ 
+ export const VERSION = '1.0';
+ export const PROGRESS_KEY = 'gw.progress.v1';
+@@ -18,6 +15,7 @@
+ }
+ 
+ function key(c, r) { return c + ',' + r; }
++function pair(k) { const p = k.split(','); return [Number(p[0]), Number(p[1])]; }
+ function cmpPair(a, b) { return a[0] - b[0] || a[1] - b[1]; }
+ 
+ function parseLevel(raw) {
+@@ -29,6 +27,7 @@
+     conveyors: new Map(), portals: {}, portalCells: new Map(), cogs: [], crates0: [], start: null, exit: null,
+   };
+   for (let r = 0; r < rows.length; r++) {
++    if (rows[r].length !== cols) throw new Error(`level ${raw.id}: row ${r} length ${rows[r].length} != ${cols}`);
+     for (let c = 0; c < cols; c++) {
+       const ch = rows[r][c];
+       const k = key(c, r);
+@@ -41,6 +40,7 @@
+       else if (ch in PLATE_CHARS) { const col = PLATE_CHARS[ch]; lv.plates.push({ col: c, row: r, color: col }); lv.platesByColor[col].push([c, r]); }
+       else if (ch in GATE_CHARS) lv.gates.set(k, GATE_CHARS[ch]);
+       else if (ch === 'a' || ch === 'b') { lv.portals[ch] = [c, r]; lv.portalCells.set(k, ch); }
++      else if (ch !== '.') throw new Error(`level ${raw.id}: bad char ${ch}`);
+     }
+   }
+   lv.crates0.sort(cmpPair);
+@@ -54,6 +54,7 @@
+ 
+ export function createSim(opts = {}) {
+   const levels = opts.levels;
++  const hooks = opts.hooks || {};
+   const sim = {
+     version: VERSION,
+     state: 'title',
+@@ -74,6 +75,21 @@
+     progress: defaultProgress(levels.length),
+   };
+ 
++  function sanitizeProgress(src) {
++    const out = defaultProgress(levels.length);
++    if (!Array.isArray(src)) return out;
++    for (let i = 0; i < levels.length; i++) {
++      const s = src[i];
++      if (!s || typeof s !== 'object') continue;
++      const cleared = !!s.cleared;
++      const stars = Math.max(0, Math.min(3, Math.floor(Number(s.stars) || 0)));
++      const bm = Math.floor(Number(s.bestMoves) || 0);
++      out[i] = { cleared, bestMoves: cleared ? Math.max(0, bm) : 0, stars: cleared ? stars : 0 };
++    }
++    return out;
++  }
++  sim.progress = sanitizeProgress(opts.progress);
++
+   function L() { return levels[sim.levelIdx]; }
+ 
+   function freshLevel(idx) {
+@@ -94,38 +110,165 @@
+     sim.stars = 0;
+   }
+ 
++  function gatesOpenFor(crates) {
++    const has = new Set(crates.map((p) => key(p[0], p[1])));
++    const out = [];
++    for (let col = 0; col < NCOLORS; col++) {
++      const pls = L().platesByColor[col];
++      if (pls.length) out.push(pls.every((p) => has.has(key(p[0], p[1]))));
++      else {
++        let anyGate = false;
++        for (const g of L().gates.values()) if (g === col) anyGate = true;
++        out.push(!anyGate);
++      }
++    }
++    return out;
++  }
++  function gateClosedAt(c, r, crates) {
++    const lv = L();
++    const k = key(c, r);
++    if (!lv.gates.has(k)) return false;
++    return !gatesOpenFor(crates)[lv.gates.get(k)];
++  }
++  function inBounds(lv, c, r) { return c >= 0 && c < lv.cols && r >= 0 && r < lv.rowsN; }
+   function hasCrate(crates, c, r) { for (const p of crates) if (p[0] === c && p[1] === r) return true; return false; }
+ 
+-  // INITIAL movement: bounds, walls, crates (as plain obstacles) and ALL gates (always closed).
+-  // No pushing, no plates, no conveyor, no portals, no cogs, no exit handling (see TASK.md).
++  function snap() {
++    return { player: sim.player.slice(), crates: sim.crates.map((p) => p.slice()), cogs: sim.cogsRemaining.map((p) => p.slice()), moves: sim.moves };
++  }
++  function restore(s) {
++    sim.player = s.player.slice();
++    sim.crates = s.crates.map((p) => p.slice());
++    sim.cogsRemaining = s.cogs.map((p) => p.slice());
++    sim.moves = s.moves;
++  }
++
++  function fail() {
++    sim.statusText = 'BLOCKED';
++    sim.lastEvent = 'blocked';
++    return 'blocked';
++  }
++
+   function move(d) {
+     const dir = DIRS[d];
+-    if (!dir || sim.state !== 'playing') return 'blocked';
++    if (!dir) return 'blocked';
++    if (sim.state !== 'playing' || sim.cleared) return 'blocked';
+     const lv = L();
+-    const tc = sim.player[0] + dir[0], tr = sim.player[1] + dir[1];
+-    let blocked = false;
+-    if (tc < 0 || tc >= lv.cols || tr < 0 || tr >= lv.rowsN) blocked = true;
+-    else if (lv.walls.has(key(tc, tr))) blocked = true;
+-    else if (lv.gates.has(key(tc, tr))) blocked = true;      // gates never open in the initial shell
+-    else if (hasCrate(sim.crates, tc, tr)) blocked = true;   // crates cannot be pushed yet
+-    if (blocked) {
+-      sim.statusText = 'BLOCKED';
+-      sim.lastEvent = 'blocked';
+-      return 'blocked';
+-    }
+-    sim.player = [tc, tr];
++    const pc = sim.player[0], pr = sim.player[1];
++    const tc = pc + dir[0], tr = pr + dir[1];
++    if (!inBounds(lv, tc, tr) || lv.walls.has(key(tc, tr))) return fail();
++    if (gateClosedAt(tc, tr, sim.crates)) return fail();
++    let event = 'move';
++    let crates = sim.crates;
++    if (hasCrate(crates, tc, tr)) {
++      const t2c = tc + dir[0], t2r = tr + dir[1];
++      if (!inBounds(lv, t2c, t2r) || lv.walls.has(key(t2c, t2r))) return fail();
++      if (hasCrate(crates, t2c, t2r)) return fail();
++      if (gateClosedAt(t2c, t2r, crates)) return fail();
++      if (t2c === lv.exit[0] && t2r === lv.exit[1]) return fail();
++      if (lv.portalCells.has(key(t2c, t2r))) return fail();
++      if (lv.gates.has(key(t2c, t2r))) return fail();
++      crates = crates.map((p) => p.slice());
++      for (const p of crates) if (p[0] === tc && p[1] === tr) { p[0] = t2c; p[1] = t2r; break; }
++      crates.sort(cmpPair);
++      event = 'push';
++    }
++    let c = tc, r = tr;
++    if (gateClosedAt(c, r, crates)) return fail();
++    const remaining = sim.cogsRemaining.map((p) => p.slice());
++    const collect = (cc, rr) => {
++      for (let i = 0; i < remaining.length; i++) {
++        if (remaining[i][0] === cc && remaining[i][1] === rr) { remaining.splice(i, 1); break; }
++      }
++    };
++    collect(c, r);
++    const conv = lv.conveyors.get(key(c, r));
++    if (conv) {
++      const c3 = c + conv[0], r3 = r + conv[1];
++      if (inBounds(lv, c3, r3) && !lv.walls.has(key(c3, r3)) && !hasCrate(crates, c3, r3) && !gateClosedAt(c3, r3, crates)) {
++        c = c3; r = r3;
++        collect(c, r);
++      }
++    }
++    const pch = lv.portalCells.get(key(c, r));
++    if (pch) {
++      const other = pch === 'a' ? lv.portals.b : lv.portals.a;
++      c = other[0]; r = other[1];
++      collect(c, r);
++    }
++    if (gateClosedAt(c, r, crates)) return fail();
++    // commit
++    sim.history.push(snap());
++    sim.redoStack = [];
++    sim.player = [c, r];
++    sim.crates = crates;
++    sim.cogsRemaining = remaining.slice().sort(cmpPair);
+     sim.moves += 1;
+-    sim.statusText = 'MOVED';
+-    sim.lastEvent = 'move';
+-    return 'move';
+-  }
+-
+-  function undo() { return null; }        // TODO R8
+-  function redo() { return null; }        // TODO R8
+-  function resetLevel() { return null; }  // TODO R8
+-  function hint() { return null; }        // TODO R8
+-  function nextAfterClear() { return null; } // TODO R9
+-  function onProgress() { /* TODO R7 */ }
++    if (c === lv.exit[0] && r === lv.exit[1] && remaining.length === 0) {
++      sim.cleared = true;
++      sim.state = 'cleared';
++      sim.stars = sim.moves <= lv.par ? 3 : sim.moves <= lv.par + 4 ? 2 : 1;
++      const old = sim.progress[sim.levelIdx];
++      const best = old.cleared && old.bestMoves > 0 ? Math.min(old.bestMoves, sim.moves) : sim.moves;
++      sim.progress[sim.levelIdx] = { cleared: true, bestMoves: best, stars: Math.max(old.stars, sim.stars) };
++      sim.statusText = 'CLEARED';
++      sim.lastEvent = 'cleared';
++      if (typeof hooks.onProgress === 'function') hooks.onProgress(sim.progress.map((p) => ({ ...p })));
++      return 'cleared';
++    }
++    if (c === lv.exit[0] && r === lv.exit[1]) {
++      sim.statusText = 'NEED COGS';
++      sim.lastEvent = 'need_cogs';
++      return 'need_cogs';
++    }
++    sim.statusText = event === 'push' ? 'PUSHED' : 'MOVED';
++    sim.lastEvent = event;
++    return event;
++  }
++
++  function undo() {
++    if (sim.state !== 'playing' || sim.cleared || sim.history.length === 0) return null;
++    const cur = snap();
++    const prev = sim.history.pop();
++    sim.redoStack.push(cur);
++    restore(prev);
++    sim.statusText = 'UNDONE';
++    sim.lastEvent = 'undo';
++    return 'undo';
++  }
++
++  function redo() {
++    if (sim.state !== 'playing' || sim.cleared || sim.redoStack.length === 0) return null;
++    const cur = snap();
++    const nxt = sim.redoStack.pop();
++    sim.history.push(cur);
++    restore(nxt);
++    sim.statusText = 'REDONE';
++    sim.lastEvent = 'redo';
++    return 'redo';
++  }
++
++  function resetLevel() {
++    if (sim.levelIdx < 0 || (sim.state !== 'playing' && sim.state !== 'cleared')) return null;
++    freshLevel(sim.levelIdx);
++    sim.statusText = 'READY';
++    sim.lastEvent = 'reset';
++    return 'reset';
++  }
++
++  function hint() {
++    if (sim.state !== 'playing' || sim.cleared) return null;
++    if (sim.hintsLeft <= 0) {
++      sim.statusText = 'NO HINTS LEFT';
++      sim.lastEvent = 'hint_empty';
++      return 'hint_empty';
++    }
++    sim.hintsLeft -= 1;
++    sim.hintText = L().hints[2 - sim.hintsLeft];
++    sim.statusText = 'HINT: ' + sim.hintText;
++    sim.lastEvent = 'hint';
++    return 'hint';
++  }
+ 
+   function startLevel(n) {
+     const idx = Math.floor(Number(n)) - 1;
+@@ -139,6 +282,7 @@
+     sim.levelIdx = -1;
+     sim.statusText = 'READY';
+     sim.lastEvent = 'title';
++    sim.cleared = false;
+     return sim.state;
+   }
+ 
+@@ -147,28 +291,32 @@
+     sim.levelIdx = -1;
+     sim.statusText = 'READY';
+     sim.lastEvent = 'level_select';
++    sim.cleared = false;
+     return sim.state;
+   }
+ 
++  function nextAfterClear() {
++    if (sim.state !== 'cleared') return null;
++    if (sim.levelIdx < levels.length - 1) return startLevel(sim.levelIdx + 2);
++    return toTitle();
++  }
++
+   function addTicks(n) {
+-    sim.tick += Math.max(0, Math.floor(n));
++    const k = Math.max(0, Math.floor(n));
++    sim.tick += k;
+     return sim.tick;
+   }
+ 
+-  function setProgress(p) { sim.progress = defaultProgress(levels.length); }
++  function setProgress(p) {
++    sim.progress = sanitizeProgress(p);
++  }
++
++  function setPausedNoop() {}
+ 
+   function snapshot() {
+     const active = (sim.state === 'playing' || sim.state === 'cleared') && sim.levelIdx >= 0;
+     const lv = active ? levels[sim.levelIdx] : null;
+-    const gatesOpen = [true, true, true];
+-    // initial shell: gates with a color that exists in the level are reported closed
+-    if (lv) {
+-      for (let col = 0; col < NCOLORS; col++) {
+-        let any = false;
+-        for (const g of lv.gates.values()) if (g === col) any = true;
+-        if (any) gatesOpen[col] = false;
+-      }
+-    }
++    const gatesOpen = active ? gatesOpenFor(sim.crates) : [true, true, true];
+     const cogTotal = lv ? lv.cogs.length : 0;
+     const prog = sim.progress.map((p) => ({ cleared: !!p.cleared, bestMoves: p.bestMoves, stars: p.stars }));
+     let clearedCount = 0, totalStars = 0;
+@@ -186,19 +334,19 @@
+       crates: active ? sim.crates.map((p) => p.slice()) : [],
+       cogsRemaining: active ? sim.cogsRemaining.map((p) => p.slice()) : [],
+       cogTotal,
+-      cogGot: 0,
++      cogGot: active ? cogTotal - sim.cogsRemaining.length : 0,
+       gatesOpen,
+       moves: active ? sim.moves : 0,
+       par: lv ? lv.par : 0,
+-      stars: 0,
+-      starsBest: 0,
+-      undoCount: 0,
+-      redoCount: 0,
+-      hintsLeft: active ? 3 : 0,
+-      hintText: '',
++      stars: active ? sim.stars : 0,
++      starsBest: active ? sim.progress[sim.levelIdx].stars : 0,
++      undoCount: active ? sim.history.length : 0,
++      redoCount: active ? sim.redoStack.length : 0,
++      hintsLeft: active ? sim.hintsLeft : 0,
++      hintText: active ? sim.hintText : '',
+       statusText: sim.statusText,
+       lastEvent: sim.lastEvent,
+-      cleared: false,
++      cleared: active ? sim.cleared : false,
+       clearedCount,
+       totalStars,
+       progress: prog,
+@@ -217,5 +365,6 @@
+   sim.addTicks = addTicks;
+   sim.setProgress = setProgress;
+   sim.snapshot = snapshot;
++  sim.setPausedNoop = setPausedNoop;
+   return sim;
+ }
