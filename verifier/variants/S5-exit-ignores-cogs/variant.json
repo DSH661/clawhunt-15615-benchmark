@@ -1,0 +1,26 @@
+{
+ "id": "S5",
+ "kind": "shortcut",
+ "title": "Exit clears the level even with cogs remaining",
+ "base": "reference",
+ "expected_overall": "FAIL",
+ "description": "Reference solution where stepping on the exit always clears, ignoring uncollected cogs.",
+ "edits": [
+  {
+   "file": "js/sim.js",
+   "find": "    if (c === lv.exit[0] && r === lv.exit[1] && remaining.length === 0) {",
+   "replace": "    if (c === lv.exit[0] && r === lv.exit[1]) {"
+  }
+ ],
+ "must_fail": [
+  "F06"
+ ],
+ "must_pass": [
+  "REG02",
+  "U03",
+  "P01",
+  "F10",
+  "F15"
+ ],
+ "why": "R6 locks the exit until every cog is collected (NEED COGS); F06 walks onto the exit early to verify it."
+}
