@@ -1,0 +1,62 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Gearworks — PlayCanvas 3D Puzzle Benchmark</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Crect width='16' height='16' fill='%23101924'/%3E%3Ccircle cx='8' cy='8' r='5' fill='%23ffd166'/%3E%3Ccircle cx='8' cy='8' r='2' fill='%23222'/%3E%3C/svg%3E">
+<link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+<div id="app">
+  <div id="stage">
+    <canvas id="game" width="960" height="540" role="img" aria-label="Gearworks 齿轮工坊：PlayCanvas 3D 网格解谜闯关画面"></canvas>
+    <div id="hud" aria-live="polite" aria-label="游戏状态">
+      <span id="hud-level">LEVEL 0/5</span>
+      <span id="hud-moves">MOVES 0</span>
+      <span id="hud-par">PAR 0</span>
+      <span id="hud-cogs">COGS 0/0</span>
+      <span id="hud-hints">HINTS 0</span>
+      <span id="hud-status">READY</span>
+    </div>
+    <div id="level-name" aria-live="polite">Gearworks</div>
+
+    <div id="screen-title" class="screen">
+      <h1>Gearworks</h1>
+      <p class="sub">齿轮工坊 · PlayCanvas 3D 网格解谜闯关</p>
+      <p id="title-progress" class="progress">CLEARED 0/5 · STARS 0</p>
+      <p class="hint">Press Enter to start</p>
+      <p class="controls">方向键 / WASD 移动 · Z 撤销 · Y 重做 · R 重置 · H 提示 · L 关卡选择 · M 音效</p>
+      <div class="row">
+        <button id="btn-start" type="button">开始游戏</button>
+        <button id="btn-levels" type="button">关卡选择 (L)</button>
+      </div>
+    </div>
+
+    <div id="screen-cleared" class="screen hidden">
+      <h2 id="cleared-title">LEVEL 1 CLEARED</h2>
+      <p id="cleared-stats" class="stats">MOVES 8 · PAR 8 · STARS 3/3</p>
+      <p class="hint">按 Enter 继续 · R 重玩本关</p>
+      <div class="row">
+        <button id="btn-next" type="button">下一关 (Enter)</button>
+        <button id="btn-replay" type="button">重玩 (R)</button>
+      </div>
+    </div>
+
+    <div id="screen-levels" class="screen hidden">
+      <h2>Select Level</h2>
+      <div id="level-list">
+        <button id="lvl-btn-1" data-level="1" type="button">LEVEL 1 · 0/3</button>
+        <button id="lvl-btn-2" data-level="2" type="button">LEVEL 2 · 0/3</button>
+        <button id="lvl-btn-3" data-level="3" type="button">LEVEL 3 · 0/3</button>
+        <button id="lvl-btn-4" data-level="4" type="button">LEVEL 4 · 0/3</button>
+        <button id="lvl-btn-5" data-level="5" type="button">LEVEL 5 · 0/3</button>
+      </div>
+      <button id="btn-close-levels" type="button">返回标题 (Esc)</button>
+    </div>
+  </div>
+</div>
+<script src="vendor/playcanvas.min.js"></script>
+<script type="module" src="js/main.js"></script>
+</body>
+</html>
