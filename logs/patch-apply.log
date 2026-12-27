@@ -1,0 +1,24 @@
+# patch-apply check: apply solution/reference-solution.patch to task/initial inside a git repo clone
+# root .gitattributes: * text=auto eol=lf (keeps LF in the working tree)
+$ git init -q -b main  (cwd=repo2)
+[exit 0]
+$ git config user.email agent@example.com  (cwd=repo2)
+[exit 0]
+$ git config user.name agent  (cwd=repo2)
+[exit 0]
+$ git add -A  (cwd=repo2)
+[exit 0]
+$ git commit -q -m init  (cwd=repo2)
+[exit 0]
+$ git apply --check --directory=task/initial solution/reference-solution.patch  (cwd=repo2)
+[exit 0]
+$ git apply --directory=task/initial solution/reference-solution.patch  (cwd=repo2)
+[exit 0]
+compare js/sim.js: IDENTICAL (12575 vs 12575 bytes)
+compare js/main.js: IDENTICAL (7261 vs 7261 bytes)
+compare README.md: IDENTICAL (952 vs 952 bytes)
+git status after apply:
+M task/initial/README.md
+ M task/initial/js/main.js
+ M task/initial/js/sim.js
+PATCH APPLY CHECK (repo root: git apply --directory=task/initial solution/reference-solution.patch): OK
