@@ -1,0 +1,257 @@
+{
+ "schema": "clawhunt-benchmark-package-report/v1",
+ "checker": "tools/check_package.py",
+ "task": "Gearworks — PlayCanvas 3D grid-puzzle benchmark game (#15615)",
+ "seed_note": "deterministic puzzle rules; no PRNG",
+ "ok": true,
+ "parts_expected": 4,
+ "parts_present": 4,
+ "parts_summary": "4/4 parts present",
+ "manifest": {
+  "file": "MANIFEST.sha256",
+  "entries": 104,
+  "ok": true,
+  "missing": 0,
+  "extra": 0,
+  "mismatched": 0
+ },
+ "parts": {
+  "task": {
+   "present": true,
+   "checks": 28,
+   "failed_checks": []
+  },
+  "solution": {
+   "present": true,
+   "checks": 26,
+   "failed_checks": []
+  },
+  "verifier": {
+   "present": true,
+   "checks": 22,
+   "failed_checks": []
+  },
+  "provenance": {
+   "present": true,
+   "checks": 18,
+   "failed_checks": []
+  }
+ },
+ "artifact_hashes": {
+  "task/TASK.md": "56b9b097f10cd06ac251a319e22b967a780dd83a37e1bed5b2443644ddf27007",
+  "task/docs/rules.md": "2d6c313ea343d121f8e82eec959f2d461af7645e83216da2a3d0ed19b23540cf",
+  "task/docs/contract.md": "e9e998bab848b35cecd40fcc96a8df576fb8d2ed8b4992a0defd5aa7e31708dc",
+  "task/initial/js/levels.js": "573b0061ded9e5394b791f0680120460dda1816146b1f871af841504eb4e1e1a",
+  "solution/reference/js/sim.js": "204085eb0280a7a25a9d999037ac8c4e1bf9fee46a4f6fa10e45de4ba4c96037",
+  "solution/reference-solution.patch": "efc02c7fc7719fb49d140fffa0f2debae030dd56b9cbf6fde6bfa41a13d07099",
+  "solution/DESIGN.md": "9b667cf327ed27227b816fa3a7237875e5b769c65b4f1ca8a5532bf198ec9638",
+  "solution/BENCHMARKS.md": "5943a8608f5a1b1169e4ff4046f75cb3cd6462749e14b711c2d094ca00946a13",
+  "verifier/gwmodel.py": "f66d0852c5cdc74c24f6fa8af57e5c3b2edb0ce8f75f9807d09d46c667ac89bd",
+  "verifier/goldens.json": "deef12a37f801856fd1af75bbc8c28f90e7faef808539812b9baf08d10faed71",
+  "verifier/report.json": "7ef9ea461801b8df2ce6d8421993bb51322cc60c28a7a41b9dc838dff172087e",
+  "verifier/initial-report.json": "71673c730aed7a45929b4e49f467c511cde7676ebe8e4b1553c6a9d7e352cc6f",
+  "verifier/discrimination-report.json": "95b06845e4ea13c4bcd08c0a3acbc5252a7bfb034e3f9f440683db27373e7516",
+  "rubric.json": "bf65b5ada48e84e0a83ccbba8f9c6388bc01f69fb04f4292d7d735bc093123f5",
+  "PLAYTEST.md": "426fb85d2fffe5c5ff8303a57b45b6fbd92b9f9274de99db277395d34044df22"
+ },
+ "stats": {
+  "files": 103,
+  "bytes": 6423630,
+  "by_top_level": {
+   "(root)": {
+    "files": 12,
+    "bytes": 48674
+   },
+   "logs": {
+    "files": 10,
+    "bytes": 15460
+   },
+   "solution": {
+    "files": 24,
+    "bytes": 3066458
+   },
+   "task": {
+    "files": 28,
+    "bytes": 3075918
+   },
+   "tools": {
+    "files": 2,
+    "bytes": 25019
+   },
+   "verifier": {
+    "files": 27,
+    "bytes": 192101
+   }
+  }
+ },
+ "verification_evidence": {
+  "reference_report": {
+   "overall": "PASS",
+   "passed": 35,
+   "total": 35,
+   "groups": {
+    "golden": {
+     "total": 3,
+     "passed": 3,
+     "failed": 0
+    },
+    "functional": {
+     "total": 16,
+     "passed": 16,
+     "failed": 0
+    },
+    "ui": {
+     "total": 5,
+     "passed": 5,
+     "failed": 0
+    },
+    "performance": {
+     "total": 3,
+     "passed": 3,
+     "failed": 0
+    },
+    "regression": {
+     "total": 8,
+     "passed": 8,
+     "failed": 0
+    }
+   }
+  },
+  "initial_report": {
+   "overall": "FAIL",
+   "passed": 15,
+   "failed": 20,
+   "failed_ids": [
+    "F01",
+    "F02",
+    "F03",
+    "F04",
+    "F05",
+    "F06",
+    "F07",
+    "F08",
+    "F09",
+    "F10",
+    "F11",
+    "F12",
+    "F13",
+    "F14",
+    "F15",
+    "F16",
+    "G02",
+    "G03",
+    "U01",
+    "U02"
+   ]
+  },
+  "discrimination_report": {
+   "summary": {
+    "variants": 8,
+    "shortcut_variants": 7,
+    "alt_implementations": 1,
+    "shortcuts_rejected": 7,
+    "alt_passed": 1,
+    "all_ok": true,
+    "elapsed_ms": 119145
+   },
+   "variants": [
+    {
+     "id": "S1",
+     "actual_overall": "FAIL",
+     "as_expected": true,
+     "failed_ids": [
+      "G02",
+      "G03",
+      "F02",
+      "F08",
+      "F15"
+     ]
+    },
+    {
+     "id": "S2",
+     "actual_overall": "FAIL",
+     "as_expected": true,
+     "failed_ids": [
+      "G01",
+      "G03",
+      "F01",
+      "F03",
+      "F04"
+     ]
+    },
+    {
+     "id": "S3",
+     "actual_overall": "FAIL",
+     "as_expected": true,
+     "failed_ids": [
+      "G02",
+      "G03",
+      "F04",
+      "F11",
+      "F15"
+     ]
+    },
+    {
+     "id": "S4",
+     "actual_overall": "FAIL",
+     "as_expected": true,
+     "failed_ids": [
+      "G03",
+      "F04",
+      "F05",
+      "F15"
+     ]
+    },
+    {
+     "id": "S5",
+     "actual_overall": "FAIL",
+     "as_expected": true,
+     "failed_ids": [
+      "F06"
+     ]
+    },
+    {
+     "id": "S6",
+     "actual_overall": "FAIL",
+     "as_expected": true,
+     "failed_ids": [
+      "F06",
+      "F07",
+      "F12"
+     ]
+    },
+    {
+     "id": "S7",
+     "actual_overall": "FAIL",
+     "as_expected": true,
+     "failed_ids": [
+      "F12",
+      "F15"
+     ]
+    },
+    {
+     "id": "ALT",
+     "actual_overall": "PASS",
+     "as_expected": true,
+     "failed_ids": []
+    }
+   ]
+  },
+  "goldens": {
+   "pars": {
+    "1": 8,
+    "2": 11,
+    "3": 26,
+    "4": 27,
+    "5": 26
+   },
+   "path_lengths": {
+    "1": 8,
+    "2": 11,
+    "3": 26,
+    "4": 27,
+    "5": 26
+   }
+  }
+ }
+}
