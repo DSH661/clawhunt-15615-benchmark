@@ -1,0 +1,43 @@
+# generated_at: 2026-12-27T14:09:49Z
+# independent verifier, 35 checks, target=solution/reference
+# cwd: C:\Users\17893\AppData\Local\Temp\opencode\build\15615\pkg
+# cmd: C:\Users\17893\AppData\Local\Temp\opencode\venv312\Scripts\python.exe -X utf8 verifier/run_verifier.py --target solution/reference --out verifier/report.json --label reference
+# exit: 0  elapsed_s: 45.16
+
+[PASS] G01 spec_level_data_matches_independent_copy (1107 ms)
+[PASS] G02 golden_optimal_replay_L1_L2 (2531 ms)
+[PASS] G03 golden_optimal_replay_L3_L4_L5_full_session (2785 ms)
+[PASS] F01 R1_keys_arrows_wasd_repeat_ignored_title_ignored (640 ms)
+[PASS] F02 R2_push_rules_wall_and_portal_blocked (779 ms)
+[PASS] F03 R3_plates_gates_twin_colors_close_on_push_off (679 ms)
+[PASS] F04 R4_conveyor_shifts_player_one_extra_cell (746 ms)
+[PASS] F05 R5_portals_teleport_player_both_ways_crates_unaffected (780 ms)
+[PASS] F06 R6_cogs_collected_exit_locked_until_all_cogs (835 ms)
+[PASS] F07 R7_star_thresholds_and_best_progress_kept (1021 ms)
+[PASS] F08 R8_undo_redo_stacks_and_cleared_disables (695 ms)
+[PASS] F09 R8_reset_level_restores_initial_state (722 ms)
+[PASS] F10 R8_hints_three_then_exhausted_reset_refills (831 ms)
+[PASS] F11 R9_level_flow_select_next_replay_start_unfinished (1647 ms)
+[PASS] F12 R10_progress_persistence_sanitize_reset (3311 ms)
+[PASS] F13 R11_hud_and_level_name_texts (797 ms)
+[PASS] F14 R12_url_params_level_manual (4001 ms)
+[PASS] F15 R9_R10_full_five_level_session_zero_errors (1500 ms)
+[PASS] F16 R13_edge_cases_title_fresh_cleared_reset_progress (707 ms)
+[PASS] U01 overlays_title_cleared_levels_flow (948 ms)
+[PASS] U02 webgl_canvas_renders_3d_scene_and_repaints (3271 ms)
+[PASS] U03 accessibility_roles_labels (513 ms)
+[PASS] U04 zero_console_errors_during_ui_flow (1357 ms)
+[PASS] U05 static_texts_and_labels (690 ms)
+[PASS] P01 step_ticks_2000_within_budget (490 ms)
+[PASS] P02 raf_pacing_level5_playcanvas_within_budget (3513 ms)
+[PASS] P03 snapshot_and_level_rebuild_cost (710 ms)
+[PASS] REG01 baseline_title_load_canvas (746 ms)
+[PASS] REG02 baseline_enter_starts_level1 (713 ms)
+[PASS] REG03 baseline_movement_and_hud (722 ms)
+[PASS] REG04 baseline_wall_blocks (690 ms)
+[PASS] REG05 baseline_state_shape_and_level1_data (734 ms)
+[PASS] REG06 baseline_contract_clock (502 ms)
+[PASS] REG07 baseline_canvas_renders_scales (1859 ms)
+[PASS] REG08 baseline_unknown_keys_toTitle_startLevel2 (575 ms)
+overall: PASS (35/35) in 44251 ms
+
