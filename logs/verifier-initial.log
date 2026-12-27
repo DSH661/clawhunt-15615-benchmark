@@ -1,0 +1,43 @@
+# generated_at: 2026-12-27T14:10:23Z
+# independent verifier, 35 checks, target=task/initial
+# cwd: C:\Users\17893\AppData\Local\Temp\opencode\build\15615\pkg
+# cmd: C:\Users\17893\AppData\Local\Temp\opencode\venv312\Scripts\python.exe -X utf8 verifier/run_verifier.py --target task/initial --out verifier/initial-report.json --label initial
+# exit: 1  elapsed_s: 33.27
+
+[PASS] G01 spec_level_data_matches_independent_copy (1073 ms)
+[FAIL] G02 golden_optimal_replay_L1_L2 (699 ms) :: L1 replay diverged: ['move 1 (down): $.player[1]: 2 != 3; $.crates[0][1]: 3 != 4; $.moves: 0 != 1; $.gatesOpen[0]: False != True']
+[FAIL] G03 golden_optimal_replay_L3_L4_L5_full_session (1681 ms) :: L3 replay diverged: ['move 1 (up): $.undoCount: 0 != 1']
+[FAIL] F01 R1_keys_arrows_wasd_repeat_ignored_title_ignored (561 ms) :: ArrowRight: $.undoCount: 0 != 1
+[FAIL] F02 R2_push_rules_wall_and_portal_blocked (577 ms) :: L1[1] down: $.player[1]: 2 != 3; $.crates[0][1]: 3 != 4; $.moves: 0 != 1; $.gatesOpen[0]: False != True; $.statusText: 'BLOCKED' != 'PUSHED'
+[FAIL] F03 R3_plates_gates_twin_colors_close_on_push_off (556 ms) :: L1 approach[1] right: $.undoCount: 0 != 1
+[FAIL] F04 R4_conveyor_shifts_player_one_extra_cell (589 ms) :: L4 to portal[1] down: $.undoCount: 0 != 1
+[FAIL] F05 R5_portals_teleport_player_both_ways_crates_unaffected (710 ms) :: L4 down[1] down: $.undoCount: 0 != 1
+[FAIL] F06 R6_cogs_collected_exit_locked_until_all_cogs (694 ms) :: L1 exit locked[1] down: $.player[1]: 2 != 3; $.crates[0][1]: 3 != 4; $.moves: 0 != 1; $.gatesOpen[0]: False != True; $.statusText: 'BLOCKED' != 'PUSHED'
+[FAIL] F07 R7_star_thresholds_and_best_progress_kept (616 ms) :: L1 optimal replay diverged: ['move 1 (down): $.player[1]: 2 != 3; $.crates[0][1]: 3 != 4; $.moves: 0 != 1; $.gatesOpen[0]: False != True']
+[FAIL] F08 R8_undo_redo_stacks_and_cleared_disables (736 ms) :: undoable[1] down: $.player[1]: 2 != 3; $.crates[0][1]: 3 != 4; $.moves: 0 != 1; $.gatesOpen[0]: False != True; $.statusText: 'BLOCKED' != 'PUSHED'
+[FAIL] F09 R8_reset_level_restores_initial_state (721 ms) :: pre-reset[1] left: $.undoCount: 0 != 1
+[FAIL] F10 R8_hints_three_then_exhausted_reset_refills (721 ms) :: hint 1: hintsLeft=3 hintText=''
+[FAIL] F11 R9_level_flow_select_next_replay_start_unfinished (740 ms) :: #lvl-btn-1 must start level 1
+[FAIL] F12 R10_progress_persistence_sanitize_reset (552 ms) :: L1 clear precondition
+[FAIL] F13 R11_hud_and_level_name_texts (730 ms) :: HUD after push wrong: 'MOVES 0' 'BLOCKED'
+[FAIL] F14 R12_url_params_level_manual (634 ms) :: ?level=3 must start level 3 directly: state=title level=0
+[FAIL] F15 R9_R10_full_five_level_session_zero_errors (710 ms) :: full session L1 diverged: ['move 1 (down): $.player[1]: 2 != 3; $.crates[0][1]: 3 != 4; $.moves: 0 != 1; $.gatesOpen[0]: False != True']
+[FAIL] F16 R13_edge_cases_title_fresh_cleared_reset_progress (709 ms) :: cleared precondition
+[FAIL] U01 overlays_title_cleared_levels_flow (575 ms) :: precondition: L1 cleared
+[FAIL] U02 webgl_canvas_renders_3d_scene_and_repaints (2649 ms) :: canvas did not repaint enough after pushing the crate/open the gate (diff 0.00184)
+[PASS] U03 accessibility_roles_labels (682 ms)
+[PASS] U04 zero_console_errors_during_ui_flow (1489 ms)
+[PASS] U05 static_texts_and_labels (712 ms)
+[PASS] P01 step_ticks_2000_within_budget (629 ms)
+[PASS] P02 raf_pacing_level5_playcanvas_within_budget (3541 ms)
+[PASS] P03 snapshot_and_level_rebuild_cost (723 ms)
+[PASS] REG01 baseline_title_load_canvas (674 ms)
+[PASS] REG02 baseline_enter_starts_level1 (737 ms)
+[PASS] REG03 baseline_movement_and_hud (728 ms)
+[PASS] REG04 baseline_wall_blocks (730 ms)
+[PASS] REG05 baseline_state_shape_and_level1_data (717 ms)
+[PASS] REG06 baseline_contract_clock (644 ms)
+[PASS] REG07 baseline_canvas_renders_scales (1889 ms)
+[PASS] REG08 baseline_unknown_keys_toTitle_startLevel2 (729 ms)
+overall: FAIL (15/35) in 31954 ms
+
