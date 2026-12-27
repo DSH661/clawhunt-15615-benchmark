@@ -1,0 +1,29 @@
+{
+ "id": "S3",
+ "kind": "shortcut",
+ "title": "Conveyor tiles do nothing",
+ "base": "reference",
+ "expected_overall": "FAIL",
+ "description": "Reference solution where conveyor tiles never shift the player.",
+ "edits": [
+  {
+   "file": "js/sim.js",
+   "find": "    const conv = lv.conveyors.get(key(c, r));",
+   "replace": "    const conv = null;"
+  }
+ ],
+ "must_fail": [
+  "F04",
+  "G02",
+  "G03",
+  "F11",
+  "F15"
+ ],
+ "must_pass": [
+  "REG07",
+  "U03",
+  "P01",
+  "F02"
+ ],
+ "why": "R4 conveyor shift is part of the optimal L2/L4 replays and the dedicated conveyor checks."
+}
