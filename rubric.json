@@ -1,0 +1,396 @@
+{
+ "schema": "clawhunt-rubric/v1",
+ "task": "Gearworks — PlayCanvas 3D grid-puzzle benchmark game (#15615)",
+ "verifier": {
+  "total_checks": 35,
+  "groups": {
+   "golden": [
+    "G01",
+    "G02",
+    "G03"
+   ],
+   "functional": [
+    "F01",
+    "F02",
+    "F03",
+    "F04",
+    "F05",
+    "F06",
+    "F07",
+    "F08",
+    "F09",
+    "F10",
+    "F11",
+    "F12",
+    "F13",
+    "F14",
+    "F15",
+    "F16"
+   ],
+   "ui": [
+    "U01",
+    "U02",
+    "U03",
+    "U04",
+    "U05"
+   ],
+   "performance": [
+    "P01",
+    "P02",
+    "P03"
+   ],
+   "regression": [
+    "REG01",
+    "REG02",
+    "REG03",
+    "REG04",
+    "REG05",
+    "REG06",
+    "REG07",
+    "REG08"
+   ]
+  },
+  "goldens": [
+   "G02",
+   "G03"
+  ],
+  "pars": {
+   "1": 8,
+   "2": 11,
+   "3": 26,
+   "4": 27,
+   "5": 26
+  }
+ },
+ "requirements": [
+  {
+   "requirement": "R1",
+   "title": "输入与移动：方向键/WASD 等价、repeat 忽略、阻挡不计步（BLOCKED）",
+   "checks": [
+    "F01",
+    "REG02",
+    "REG03",
+    "REG04"
+   ],
+   "rubric": "T1",
+   "pass_condition": "ArrowRight 到 (3,2)，KeyS 到 (3,3)，KeyD 撞关闭闸门 BLOCKED 且 moves 不变；repeat keydown 无效；标题移动键无效"
+  },
+  {
+   "requirement": "R2",
+   "title": "推箱规则：后方可进入才推动，禁止推入出口/传送门/闸门格",
+   "checks": [
+    "F02",
+    "G02",
+    "G03"
+   ],
+   "rubric": "T1",
+   "pass_condition": "推箱到踏板 → crates [[2,4]]、PUSHED、moves 1；推入墙/传送门 a 被 BLOCKED 且 moves 不变"
+  },
+  {
+   "requirement": "R3",
+   "title": "踏板/闸门：同色全部压住才开，推离即关，关闭闸门阻挡玩家与箱子",
+   "checks": [
+    "F03",
+    "F01",
+    "G01"
+   ],
+   "rubric": "T4",
+   "pass_condition": "L1 初始 gatesOpen [false,true,true]；压住踏板 1 → [true,true,true] 且可穿过 (4,3)；L3 压/离踏板 2 只切换 B"
+  },
+  {
+   "requirement": "R4",
+   "title": "传送带：落点在传送带 → 沿箭头再移一格（一次），可被墙/闸门/箱子挡住",
+   "checks": [
+    "F04",
+    "G02",
+    "G03"
+   ],
+   "rubric": "T3",
+   "pass_condition": "L4 从 (8,5) 上到 (8,4) 传送带 → 同一步落在 (9,4)；L2 最后一步经传送带入出口并通关"
+  },
+  {
+   "requirement": "R5",
+   "title": "传送门：a↔b 仅传送玩家一次，箱子不可推入、不受影响",
+   "checks": [
+    "F05",
+    "G03"
+   ],
+   "rubric": "T3",
+   "pass_condition": "踩 a → (7,6)；从 (8,6) 左进 b → (1,6)；再次 a→b；箱子位置始终不变"
+  },
+  {
+   "requirement": "R6",
+   "title": "小齿轮与出口：进入即收集；未集齐 → NEED COGS（计步）；集齐 → CLEARED",
+   "checks": [
+    "F06",
+    "G02"
+   ],
+   "rubric": "T1",
+   "pass_condition": "L1 第 6 步踩出口 → NEED COGS、moves 6、未通关；收集齿轮后第 12 步通关"
+  },
+  {
+   "requirement": "R7",
+   "title": "星级阈值：≤par 3 星，≤par+4 2 星，否则 1 星；进度只升不降",
+   "checks": [
+    "F07",
+    "F06"
+   ],
+   "rubric": "T5",
+   "pass_condition": "L1 8 步 3 星；10 步 2 星且 best 仍 8/3；16 步 1 星；L2 13 步 2 星"
+  },
+  {
+   "requirement": "R8",
+   "title": "撤销/重做/重置/提示：完整快照、新移动清重做栈、通关禁用撤销、3 条提示与重置",
+   "checks": [
+    "F08",
+    "F09",
+    "F10"
+   ],
+   "rubric": "T2",
+   "pass_condition": "4 步后撤销 4 次回初始、重做 4 次复原、再撤销 2 次后新移动 redoCount=0；R 恢复初始与提示 3；第 4 次 H → NO HINTS LEFT"
+  },
+  {
+   "requirement": "R9",
+   "title": "关卡流程：标题/关卡选择/通关覆盖层、Enter 下一关或回标题、按钮与文案",
+   "checks": [
+    "F11",
+    "F15",
+    "U01",
+    "U05"
+   ],
+   "rubric": "T6",
+   "pass_condition": "L 打开关卡选择、Escape 返回；通关 Enter 进入下一关全新状态；第 5 关按钮为 完成 (Enter)；通关后回标题 CLEARED 5/5 · STARS 15"
+  },
+  {
+   "requirement": "R10",
+   "title": "进度持久化：gw.progress.v1 结构/updatedAt/只升不降/脏数据清洗/resetProgress",
+   "checks": [
+    "F12",
+    "F15"
+   ],
+   "rubric": "T5",
+   "pass_condition": "通关写入 {version:1, levels[5], updatedAt}；刷新保留；坏 JSON 与越界值清洗且无报错；resetProgress 清除存储"
+  },
+  {
+   "requirement": "R11",
+   "title": "HUD 与关卡名文本：6 段精确格式 + 标题默认值 + 关卡名切换",
+   "checks": [
+    "F13"
+   ],
+   "rubric": "T2",
+   "pass_condition": "标题 HUD LEVEL 0/5…READY；L1 初始 LEVEL 1/5 · MOVES 0 · PAR 8 · COGS 0/1 · HINTS 3 · READY；推箱后 PUSHED；5 个关卡名正确"
+  },
+  {
+   "requirement": "R12",
+   "title": "URL 参数：?level=N 直达、?manual=1 手动时钟、非法值回退标题",
+   "checks": [
+    "F14"
+   ],
+   "rubric": "T6",
+   "pass_condition": "?level=3&manual=1 进入第 3 关且 tick 不自动增长；?level=7/abc/0 回标题；?level=5 为 13×8"
+  },
+  {
+   "requirement": "R13",
+   "title": "边缘与零错误：界面间无效键、空撤销/重做、通关后无效键、未知键、console 零错误",
+   "checks": [
+    "F16",
+    "U04"
+   ],
+   "rubric": "T6",
+   "pass_condition": "标题按键无效；空栈撤销/重做不动；通关后移动/撤销/提示无效；UI 流程与整局无 console error"
+  },
+  {
+   "requirement": "R14",
+   "title": "可访问性与 WebGL 像素渲染：role/aria-label/aria-live/按钮名称；3D 场景亮像素/颜色数/重绘",
+   "checks": [
+    "U02",
+    "U03"
+   ],
+   "rubric": "T6",
+   "pass_condition": "canvas 截图亮像素 >12%、颜色 ≥10；移动/推箱像素差 >0.08%/0.2%；#hud aria-live=polite；按钮均有可读名称"
+  },
+  {
+   "requirement": "R15",
+   "title": "性能预算：stepTicks(2000) ≤800ms、rAF 中位 ≤45/p95 ≤90/max ≤300ms、快照与重建预算",
+   "checks": [
+    "P01",
+    "P02",
+    "P03"
+   ],
+   "rubric": "T6",
+   "pass_condition": "第 5 关 rAF 120 帧中位 20–25ms、p95 ≈25ms；1000 快照 <1ms；startLevel 平均 <10ms"
+  },
+  {
+   "requirement": "R16",
+   "title": "契约与关卡数据完整性：window.Gearworks 方法齐全、levels 数据与独立规格一致",
+   "checks": [
+    "G01",
+    "REG05",
+    "REG06",
+    "REG08"
+   ],
+   "rubric": "T6",
+   "pass_condition": "G01 逐字段比对 5 关 cols/rows/grid/par/start/crates/cogs/gatesOpen；REG05/06/08 校验快照形状/时钟/导航"
+  }
+ ],
+ "dimensions": [
+  {
+   "id": "T1",
+   "name": "第一关机制（推箱/踏板/闸门/齿轮/出口）",
+   "max": 4,
+   "requirements": [
+    "R1",
+    "R2",
+    "R6"
+   ]
+  },
+  {
+   "id": "T2",
+   "name": "工具（撤销/重做/重置/提示）与 HUD 文本",
+   "max": 4,
+   "requirements": [
+    "R8",
+    "R11"
+   ]
+  },
+  {
+   "id": "T3",
+   "name": "传送带与传送门",
+   "max": 4,
+   "requirements": [
+    "R4",
+    "R5"
+   ]
+  },
+  {
+   "id": "T4",
+   "name": "双色机关与专家关卡",
+   "max": 4,
+   "requirements": [
+    "R3"
+   ]
+  },
+  {
+   "id": "T5",
+   "name": "星级评分与进度持久化",
+   "max": 4,
+   "requirements": [
+    "R7",
+    "R10"
+   ]
+  },
+  {
+   "id": "T6",
+   "name": "全流程、URL/边缘、可访问性/渲染、性能、契约完整性",
+   "max": 4,
+   "requirements": [
+    "R9",
+    "R12",
+    "R13",
+    "R14",
+    "R15",
+    "R16"
+   ]
+  }
+ ],
+ "acceptance_criteria": [
+  {
+   "id": "A1",
+   "criterion": "一道完整的「解谜闯关·PlayCanvas」题：原始需求、起始工程/素材、运行环境、参考成品齐全",
+   "evidence": [
+    "task/TASK.md",
+    "task/docs/rules.md",
+    "task/docs/contract.md",
+    "task/docs/baseline.md",
+    "task/docs/repro.md",
+    "task/initial/",
+    "solution/reference/",
+    "package-report.json"
+   ],
+   "checked_by": [
+    "tools/check_package.py"
+   ]
+  },
+  {
+   "id": "A2",
+   "criterion": "参考工程能在所述环境运行，游戏可玩、任务可验收",
+   "evidence": [
+    "verifier/report.json (35/35 PASS)",
+    "verifier/initial-report.json (15/35, 20 target checks FAIL)",
+    "verifier/evidence/optimal-replays-reference.json",
+    "verifier/evidence/checks-reference.json",
+    "logs/bench-reference.json"
+   ],
+   "checked_by": [
+    "verifier/run_verifier.py",
+    "verifier/check_discrimination.py"
+   ]
+  },
+  {
+   "id": "A3",
+   "criterion": "至少一种验收材料（可执行测试程序 + Agent 试玩方案含 rubric，两种都交）",
+   "evidence": [
+    "verifier/",
+    "PLAYTEST.md",
+    "rubric.md",
+    "rubric.json",
+    "PLAYTEST-FEEDBACK.md",
+    "verifier/evidence/"
+   ],
+   "checked_by": [
+    "verifier/run_verifier.py"
+   ]
+  },
+  {
+   "id": "A4",
+   "criterion": "每项验收对应原始需求、有明确达标条件",
+   "evidence": [
+    "task/TASK.md (R1-R16)",
+    "verifier/goldens.json (pars, optimal paths, sha256 digests)",
+    "rubric.json (requirement -> checks -> rubric)",
+    "verifier/checks_*.py"
+   ],
+   "checked_by": [
+    "verifier/run_verifier.py"
+   ]
+  },
+  {
+   "id": "A5",
+   "criterion": "附工程与素材来源及授权说明（允许 AI 训练/评测/改写）",
+   "evidence": [
+    "LICENSE",
+    "SOURCES.md",
+    "THIRD-PARTY.md",
+    "vendor/playcanvas.LICENSE.txt",
+    "UNIQUENESS.md",
+    "MANIFEST.sha256"
+   ],
+   "checked_by": [
+    "tools/check_package.py"
+   ]
+  }
+ ],
+ "thresholds": {
+  "playtest_total_min": 16,
+  "playtest_max": 24,
+  "T4_min": 2,
+  "all_acceptance_required": true,
+  "discrimination": {
+   "shortcuts_total": 7,
+   "shortcuts_must_fail": 7,
+   "alt_total": 1,
+   "alt_must_pass": 1
+  }
+ },
+ "playtest": {
+  "plan": "PLAYTEST.md",
+  "feedback": "PLAYTEST-FEEDBACK.md",
+  "levels": {
+   "0": "未达成",
+   "1": "部分达成",
+   "2": "达成（基线）",
+   "3": "熟练",
+   "4": "超出预期"
+  }
+ }
+}
