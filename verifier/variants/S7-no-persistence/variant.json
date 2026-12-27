@@ -1,0 +1,27 @@
+{
+ "id": "S7",
+ "kind": "shortcut",
+ "title": "Progress is never persisted to localStorage",
+ "base": "reference",
+ "expected_overall": "FAIL",
+ "description": "Reference solution where clearing a level never calls the progress hook (storage stays empty).",
+ "edits": [
+  {
+   "file": "js/sim.js",
+   "find": "      if (typeof hooks.onProgress === 'function') hooks.onProgress(sim.progress.map((p) => ({ ...p })));",
+   "replace": "      /* shortcut: progress never saved */"
+  }
+ ],
+ "must_fail": [
+  "F12",
+  "F15"
+ ],
+ "must_pass": [
+  "REG08",
+  "U03",
+  "P01",
+  "F07",
+  "F06"
+ ],
+ "why": "R10 progress persistence is checked via localStorage after clears, reloads, sanitisation and resetProgress."
+}
