@@ -1,0 +1,17 @@
+# generated_at: 2026-12-27T14:12:22Z
+# discrimination: S1-S7 shortcuts must FAIL, ALT must PASS 42/42
+# cwd: C:\Users\17893\AppData\Local\Temp\opencode\build\15615\pkg
+# cmd: C:\Users\17893\AppData\Local\Temp\opencode\venv312\Scripts\python.exe -X utf8 verifier/check_discrimination.py
+# exit: 0  elapsed_s: 119.21
+
+[OK] S1 Crates cannot be pushed -> FAIL failed=['G02', 'G03', 'F02', 'F08', 'F15'] (8807 ms)
+[OK] S2 Gates ignore plates and stay open -> FAIL failed=['G01', 'G03', 'F01', 'F03', 'F04'] (9044 ms)
+[OK] S3 Conveyor tiles do nothing -> FAIL failed=['G02', 'G03', 'F04', 'F11', 'F15'] (13695 ms)
+[OK] S4 Portals do not teleport -> FAIL failed=['G03', 'F04', 'F05', 'F15'] (10193 ms)
+[OK] S5 Exit clears the level even with cogs remaining -> FAIL failed=['F06'] (8752 ms)
+[OK] S6 Every clear awards 3 stars regardless of moves -> FAIL failed=['F06', 'F07', 'F12'] (10602 ms)
+[OK] S7 Progress is never persisted to localStorage -> FAIL failed=['F12', 'F15'] (9534 ms)
+[OK] ALT Module-level reducer reimplementation (flat immutable state + controller) -> PASS (35/35) 48425 ms
+discrimination report: C:\Users\17893\AppData\Local\Temp\opencode\build\15615\pkg\verifier\discrimination-report.json
+overall ok: True (7/7 shortcuts rejected, 1/1 ALT passed)
+
