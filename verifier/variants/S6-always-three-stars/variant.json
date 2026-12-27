@@ -1,0 +1,28 @@
+{
+ "id": "S6",
+ "kind": "shortcut",
+ "title": "Every clear awards 3 stars regardless of moves",
+ "base": "reference",
+ "expected_overall": "FAIL",
+ "description": "Reference solution where star rating ignores the move count.",
+ "edits": [
+  {
+   "file": "js/sim.js",
+   "find": "      sim.stars = sim.moves <= lv.par ? 3 : sim.moves <= lv.par + 4 ? 2 : 1;",
+   "replace": "      sim.stars = 3;"
+  }
+ ],
+ "must_fail": [
+  "F06",
+  "F07",
+  "F12"
+ ],
+ "must_pass": [
+  "REG05",
+  "U03",
+  "P01",
+  "F10",
+  "G02"
+ ],
+ "why": "R7 fixes the 3/2/1 star thresholds (par, par+4); F06/F07/F12 clear above par and expect fewer stars."
+}
