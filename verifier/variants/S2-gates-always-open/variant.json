@@ -1,0 +1,29 @@
+{
+ "id": "S2",
+ "kind": "shortcut",
+ "title": "Gates ignore plates and stay open",
+ "base": "reference",
+ "expected_overall": "FAIL",
+ "description": "Reference solution where colored gates report/behave as open regardless of the plate state.",
+ "edits": [
+  {
+   "file": "js/sim.js",
+   "find": "      if (pls.length) out.push(pls.every((p) => has.has(key(p[0], p[1]))));",
+   "replace": "      if (pls.length) out.push(true);"
+  }
+ ],
+ "must_fail": [
+  "G01",
+  "G03",
+  "F01",
+  "F03",
+  "F04"
+ ],
+ "must_pass": [
+  "REG02",
+  "U03",
+  "P01",
+  "F06"
+ ],
+ "why": "R3 requires gates to open only when every plate of that color holds a crate; G01/F03 catch the shortcut."
+}
