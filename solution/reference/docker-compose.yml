@@ -1,0 +1,11 @@
+services:
+  game:
+    build: .
+    ports:
+      - "15615:15615"
+    command: ["python", "scripts/serve.py", "--port", "15615", "--root", "/app"]
+  tests:
+    build: .
+    environment:
+      LV_TARGET: /app
+    command: ["python", "-m", "pytest", "tests", "-q"]
