@@ -1,0 +1,79 @@
+# generated_at: 2026-12-27T14:12:59Z
+# clean-room replay: fresh copy of pkg/ under build/8237/clean/pkg
+# cwd: C:\Users\17893\AppData\Local\Temp\opencode\build\15615\clean\pkg
+# cmd: C:\Users\17893\AppData\Local\Temp\opencode\venv312\Scripts\python.exe -X utf8 tools/check_package.py --no-write
+# exit: 0  elapsed_s: 0.15
+
+part task: ok (28/28 checks)
+part solution: ok (26/26 checks)
+part verifier: ok (22/22 checks)
+part provenance: ok (18/18 checks)
+4/4 parts present
+manifest: ok (files=102, missing=0, extra=0, mismatched=0)
+package-report.json: no-write mode (left untouched)
+package check: OK
+
+# clean-room: baseline tests against task/initial
+# cwd: C:\Users\17893\AppData\Local\Temp\opencode\build\15615\clean\pkg\task\initial
+# cmd: C:\Users\17893\AppData\Local\Temp\opencode\venv312\Scripts\python.exe -X utf8 -m pytest tests -q -p no:cacheprovider
+# exit: 0  elapsed_s: 12.40
+
+................                                                         [100%]
+
+# clean-room: baseline tests against solution/reference
+# cwd: C:\Users\17893\AppData\Local\Temp\opencode\build\15615\clean\pkg
+# cmd: C:\Users\17893\AppData\Local\Temp\opencode\venv312\Scripts\python.exe -X utf8 -m pytest C:\Users\17893\AppData\Local\Temp\opencode\build\15615\clean\pkg\task\initial\tests -q -p no:cacheprovider
+# exit: 0  elapsed_s: 13.34
+
+................                                                         [100%]
+
+# clean-room: verifier 35 checks against solution/reference
+# cwd: C:\Users\17893\AppData\Local\Temp\opencode\build\15615\clean\pkg
+# cmd: C:\Users\17893\AppData\Local\Temp\opencode\venv312\Scripts\python.exe -X utf8 verifier/run_verifier.py --target solution/reference --out C:\Users\17893\AppData\Local\Temp\opencode\build\15615\clean\pkg\clean-report.json
+# exit: 0  elapsed_s: 47.22
+
+[PASS] G01 spec_level_data_matches_independent_copy (1186 ms)
+[PASS] G02 golden_optimal_replay_L1_L2 (2760 ms)
+[PASS] G03 golden_optimal_replay_L3_L4_L5_full_session (2836 ms)
+[PASS] F01 R1_keys_arrows_wasd_repeat_ignored_title_ignored (779 ms)
+[PASS] F02 R2_push_rules_wall_and_portal_blocked (784 ms)
+[PASS] F03 R3_plates_gates_twin_colors_close_on_push_off (783 ms)
+[PASS] F04 R4_conveyor_shifts_player_one_extra_cell (725 ms)
+[PASS] F05 R5_portals_teleport_player_both_ways_crates_unaffected (754 ms)
+[PASS] F06 R6_cogs_collected_exit_locked_until_all_cogs (804 ms)
+[PASS] F07 R7_star_thresholds_and_best_progress_kept (956 ms)
+[PASS] F08 R8_undo_redo_stacks_and_cleared_disables (879 ms)
+[PASS] F09 R8_reset_level_restores_initial_state (739 ms)
+[PASS] F10 R8_hints_three_then_exhausted_reset_refills (782 ms)
+[PASS] F11 R9_level_flow_select_next_replay_start_unfinished (1615 ms)
+[PASS] F12 R10_progress_persistence_sanitize_reset (3148 ms)
+[PASS] F13 R11_hud_and_level_name_texts (849 ms)
+[PASS] F14 R12_url_params_level_manual (3993 ms)
+[PASS] F15 R9_R10_full_five_level_session_zero_errors (1546 ms)
+[PASS] F16 R13_edge_cases_title_fresh_cleared_reset_progress (879 ms)
+[PASS] U01 overlays_title_cleared_levels_flow (933 ms)
+[PASS] U02 webgl_canvas_renders_3d_scene_and_repaints (3600 ms)
+[PASS] U03 accessibility_roles_labels (679 ms)
+[PASS] U04 zero_console_errors_during_ui_flow (1286 ms)
+[PASS] U05 static_texts_and_labels (707 ms)
+[PASS] P01 step_ticks_2000_within_budget (531 ms)
+[PASS] P02 raf_pacing_level5_playcanvas_within_budget (3706 ms)
+[PASS] P03 snapshot_and_level_rebuild_cost (635 ms)
+[PASS] REG01 baseline_title_load_canvas (680 ms)
+[PASS] REG02 baseline_enter_starts_level1 (738 ms)
+[PASS] REG03 baseline_movement_and_hud (737 ms)
+[PASS] REG04 baseline_wall_blocks (631 ms)
+[PASS] REG05 baseline_state_shape_and_level1_data (731 ms)
+[PASS] REG06 baseline_contract_clock (701 ms)
+[PASS] REG07 baseline_canvas_renders_scales (1958 ms)
+[PASS] REG08 baseline_unknown_keys_toTitle_startLevel2 (611 ms)
+overall: PASS (35/35) in 45769 ms
+
+# clean-room: summary check
+# cwd: C:\Users\17893\AppData\Local\Temp\opencode\build\15615\clean\pkg
+# cmd: C:\Users\17893\AppData\Local\Temp\opencode\venv312\Scripts\python.exe -X utf8 -c import json;g=json.load(open('verifier/goldens.json',encoding='utf-8'));print('goldens pars:',g['pars']);print('report:',json.load(open('clean-report.json',encoding='utf-8'))['summary']['overall'])
+# exit: 0  elapsed_s: 0.04
+
+goldens pars: {'1': 8, '2': 11, '3': 26, '4': 27, '5': 26}
+report: PASS
+
